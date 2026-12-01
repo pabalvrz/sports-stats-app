@@ -10,17 +10,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.pabalvrz.sportsstatsapp.application.command.CommandBus;
-import com.pabalvrz.sportsstatsapp.application.command.activate.ActivateSportCommand;
-import com.pabalvrz.sportsstatsapp.application.command.create.CreateSportCommand;
-import com.pabalvrz.sportsstatsapp.application.command.deactivate.DeactivateSportCommand;
-import com.pabalvrz.sportsstatsapp.application.command.update.UpdateSportCommand;
 import com.pabalvrz.sportsstatsapp.application.exception.SportNotFoundException;
-import com.pabalvrz.sportsstatsapp.application.query.QueryBus;
-import com.pabalvrz.sportsstatsapp.application.query.find.GetSportByIdQuery;
-import com.pabalvrz.sportsstatsapp.application.query.find.GetSportByNameQuery;
-import com.pabalvrz.sportsstatsapp.application.query.list.ListSportsQuery;
 import com.pabalvrz.sportsstatsapp.application.result.SportResult;
+import com.pabalvrz.sportsstatsapp.application.usecase.CreateSportUseCase;
+import com.pabalvrz.sportsstatsapp.application.usecase.UpdateSportUseCase;
+import com.pabalvrz.sportsstatsapp.application.usecase.ActivateSportUseCase;
+import com.pabalvrz.sportsstatsapp.application.usecase.DeactivateSportUseCase;
+import com.pabalvrz.sportsstatsapp.application.usecase.GetSportByIdUseCase;
+import com.pabalvrz.sportsstatsapp.application.usecase.GetSportByNameUseCase;
+import com.pabalvrz.sportsstatsapp.application.usecase.ListSportsUseCase;
 import com.pabalvrz.sportsstatsapp.domain.exception.SportIdentifierRequiredException;
 import com.pabalvrz.sportsstatsapp.domain.exception.SportNameRequiredException;
 import java.util.List;
@@ -40,15 +38,30 @@ class SportControllerTest {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private CommandBus commandBus;
+	private CreateSportUseCase createSportUseCase;
 
 	@MockitoBean
-	private QueryBus queryBus;
+	private UpdateSportUseCase updateSportUseCase;
+
+	@MockitoBean
+	private ActivateSportUseCase activateSportUseCase;
+
+	@MockitoBean
+	private DeactivateSportUseCase deactivateSportUseCase;
+
+	@MockitoBean
+	private GetSportByIdUseCase getSportByIdUseCase;
+
+	@MockitoBean
+	private GetSportByNameUseCase getSportByNameUseCase;
+
+	@MockitoBean
+	private ListSportsUseCase listSportsUseCase;
 
 	@Test
 	void createsSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new CreateSportCommand("Football")))
+		when(createSportUseCase.execute("Football"))
 				.thenReturn(new SportResult(id, "Football", true));
 
 		mockMvc.perform(post("/sports")
@@ -81,7 +94,7 @@ class SportControllerTest {
 
 	@Test
 	void returnsBadRequestForInvalidDomainSportName() throws Exception {
-		when(commandBus.dispatch(new CreateSportCommand("Football"))).thenThrow(new SportNameRequiredException());
+		when(createSportUseCase.execute("Football")).thenThrow(new SportNameRequiredException());
 
 		mockMvc.perform(post("/sports")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -98,7 +111,7 @@ class SportControllerTest {
 	@Test
 	void returnsBadRequestForMissingDomainSportIdentifier() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new ActivateSportCommand(id))).thenThrow(new SportIdentifierRequiredException());
+		when(activateSportUseCase.execute(id)).thenThrow(new SportIdentifierRequiredException());
 
 		mockMvc.perform(patch("/sports/{id}/activate", id))
 				.andExpect(status().isBadRequest())
@@ -110,7 +123,7 @@ class SportControllerTest {
 
 	@Test
 	void returnsConflictForDuplicateSportName() throws Exception {
-		when(commandBus.dispatch(new CreateSportCommand("Football")))
+		when(createSportUseCase.execute("Football"))
 				.thenThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint"));
 
 		mockMvc.perform(post("/sports")
@@ -126,40 +139,8 @@ class SportControllerTest {
 	}
 
 	@Test
-	void returnsServerErrorForMissingCommandHandler() throws Exception {
-		when(commandBus.dispatch(new CreateSportCommand("Football")))
-				.thenThrow(new IllegalArgumentException("No command handler registered for "
-						+ CreateSportCommand.class.getName()));
-
-		mockMvc.perform(post("/sports")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"name":"Football"}
-								"""))
-				.andExpect(status().isInternalServerError())
-				.andExpect(jsonPath("$.status").value(500))
-				.andExpect(jsonPath("$.error").value("Internal Server Error"))
-				.andExpect(jsonPath("$.message").value("Application handler is not configured"))
-				.andExpect(jsonPath("$.path").value("/sports"));
-	}
-
-	@Test
-	void returnsServerErrorForMissingQueryHandler() throws Exception {
-		when(queryBus.ask(new ListSportsQuery(null)))
-				.thenThrow(new IllegalArgumentException("No query handler registered for "
-						+ ListSportsQuery.class.getName()));
-
-		mockMvc.perform(get("/sports"))
-				.andExpect(status().isInternalServerError())
-				.andExpect(jsonPath("$.status").value(500))
-				.andExpect(jsonPath("$.error").value("Internal Server Error"))
-				.andExpect(jsonPath("$.message").value("Application handler is not configured"))
-				.andExpect(jsonPath("$.path").value("/sports"));
-	}
-
-	@Test
 	void returnsSafeServerErrorForUnexpectedErrors() throws Exception {
-		when(queryBus.ask(new ListSportsQuery(null))).thenThrow(new RuntimeException("database credentials leaked"));
+		when(listSportsUseCase.execute(null)).thenThrow(new RuntimeException("database credentials leaked"));
 
 		mockMvc.perform(get("/sports"))
 				.andExpect(status().isInternalServerError())
@@ -172,7 +153,7 @@ class SportControllerTest {
 	@Test
 	void getsSportById() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(queryBus.ask(new GetSportByIdQuery(id))).thenReturn(new SportResult(id, "Basketball", true));
+		when(getSportByIdUseCase.execute(id)).thenReturn(new SportResult(id, "Basketball", true));
 
 		mockMvc.perform(get("/sports/{id}", id))
 				.andExpect(status().isOk())
@@ -184,7 +165,7 @@ class SportControllerTest {
 	@Test
 	void returnsNotFoundForMissingSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(queryBus.ask(new GetSportByIdQuery(id))).thenThrow(new SportNotFoundException(id));
+		when(getSportByIdUseCase.execute(id)).thenThrow(new SportNotFoundException(id));
 
 		mockMvc.perform(get("/sports/{id}", id))
 				.andExpect(status().isNotFound())
@@ -197,7 +178,7 @@ class SportControllerTest {
 	@Test
 	void getsSportByName() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(queryBus.ask(new GetSportByNameQuery("Football"))).thenReturn(new SportResult(id, "Football", true));
+		when(getSportByNameUseCase.execute("Football")).thenReturn(new SportResult(id, "Football", true));
 
 		mockMvc.perform(get("/sports/by-name/{name}", "Football"))
 				.andExpect(status().isOk())
@@ -208,7 +189,7 @@ class SportControllerTest {
 
 	@Test
 	void returnsNotFoundForMissingSportName() throws Exception {
-		when(queryBus.ask(new GetSportByNameQuery("Football"))).thenThrow(new SportNotFoundException("Football"));
+		when(getSportByNameUseCase.execute("Football")).thenThrow(new SportNotFoundException("Football"));
 
 		mockMvc.perform(get("/sports/by-name/{name}", "Football"))
 				.andExpect(status().isNotFound())
@@ -221,7 +202,7 @@ class SportControllerTest {
 	@Test
 	void updatesSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new UpdateSportCommand(id, "Tennis")))
+		when(updateSportUseCase.execute(id, "Tennis"))
 				.thenReturn(new SportResult(id, "Tennis", true));
 
 		mockMvc.perform(put("/sports/{id}", id)
@@ -256,7 +237,7 @@ class SportControllerTest {
 	@Test
 	void returnsNotFoundWhenUpdatingMissingSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new UpdateSportCommand(id, "Tennis"))).thenThrow(new SportNotFoundException(id));
+		when(updateSportUseCase.execute(id, "Tennis")).thenThrow(new SportNotFoundException(id));
 
 		mockMvc.perform(put("/sports/{id}", id)
 						.contentType(MediaType.APPLICATION_JSON)
@@ -273,7 +254,7 @@ class SportControllerTest {
 	@Test
 	void activatesSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new ActivateSportCommand(id))).thenReturn(new SportResult(id, "Football", true));
+		when(activateSportUseCase.execute(id)).thenReturn(new SportResult(id, "Football", true));
 
 		mockMvc.perform(patch("/sports/{id}/activate", id))
 				.andExpect(status().isOk())
@@ -285,7 +266,7 @@ class SportControllerTest {
 	@Test
 	void returnsNotFoundWhenActivatingMissingSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new ActivateSportCommand(id))).thenThrow(new SportNotFoundException(id));
+		when(activateSportUseCase.execute(id)).thenThrow(new SportNotFoundException(id));
 
 		mockMvc.perform(patch("/sports/{id}/activate", id))
 				.andExpect(status().isNotFound())
@@ -298,7 +279,7 @@ class SportControllerTest {
 	@Test
 	void deactivatesSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new DeactivateSportCommand(id))).thenReturn(new SportResult(id, "Football", false));
+		when(deactivateSportUseCase.execute(id)).thenReturn(new SportResult(id, "Football", false));
 
 		mockMvc.perform(patch("/sports/{id}/deactivate", id))
 				.andExpect(status().isOk())
@@ -310,7 +291,7 @@ class SportControllerTest {
 	@Test
 	void returnsNotFoundWhenDeactivatingMissingSport() throws Exception {
 		UUID id = UUID.randomUUID();
-		when(commandBus.dispatch(new DeactivateSportCommand(id))).thenThrow(new SportNotFoundException(id));
+		when(deactivateSportUseCase.execute(id)).thenThrow(new SportNotFoundException(id));
 
 		mockMvc.perform(patch("/sports/{id}/deactivate", id))
 				.andExpect(status().isNotFound())
@@ -322,7 +303,7 @@ class SportControllerTest {
 
 	@Test
 	void listsSports() throws Exception {
-		when(queryBus.ask(new ListSportsQuery(null))).thenReturn(List.of(
+		when(listSportsUseCase.execute(null)).thenReturn(List.of(
 				new SportResult(UUID.randomUUID(), "Football", true),
 				new SportResult(UUID.randomUUID(), "Tennis", false)
 		));
@@ -336,7 +317,7 @@ class SportControllerTest {
 
 	@Test
 	void listsSportsFilteredByActiveStatus() throws Exception {
-		when(queryBus.ask(new ListSportsQuery(true))).thenReturn(List.of(
+		when(listSportsUseCase.execute(true)).thenReturn(List.of(
 				new SportResult(UUID.randomUUID(), "Football", true)
 		));
 
@@ -349,7 +330,7 @@ class SportControllerTest {
 
 	@Test
 	void listsSportsFilteredByInactiveStatus() throws Exception {
-		when(queryBus.ask(new ListSportsQuery(false))).thenReturn(List.of(
+		when(listSportsUseCase.execute(false)).thenReturn(List.of(
 				new SportResult(UUID.randomUUID(), "Tennis", false)
 		));
 
@@ -359,4 +340,5 @@ class SportControllerTest {
 				.andExpect(jsonPath("$[0].name").value("Tennis"))
 				.andExpect(jsonPath("$[0].active").value(false));
 	}
+
 }
