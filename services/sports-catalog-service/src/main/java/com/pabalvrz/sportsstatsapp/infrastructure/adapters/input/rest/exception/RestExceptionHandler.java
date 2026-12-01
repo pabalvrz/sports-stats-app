@@ -23,7 +23,6 @@ public class RestExceptionHandler {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RestExceptionHandler.class);
 
 	private static final String INTERNAL_ERROR_MESSAGE = "An unexpected error occurred";
-	private static final String MISSING_HANDLER_MESSAGE = "Application handler is not configured";
 	private static final String REQUEST_VALIDATION_FAILED_MESSAGE = "Request validation failed";
 	private static final String DUPLICATED_SPORT_NAME_MESSAGE = "Sport name already exists";
 	private static final String INVALID_VALUE_MESSAGE = "Invalid value";
@@ -87,20 +86,6 @@ public class RestExceptionHandler {
 		return error(HttpStatus.CONFLICT, DUPLICATED_SPORT_NAME_MESSAGE, request);
 	}
 
-	@ExceptionHandler(IllegalArgumentException.class)
-	public ResponseEntity<RestErrorResponse> handleIllegalArgument(
-			IllegalArgumentException exception,
-			HttpServletRequest request
-	) {
-		if (isMissingHandler(exception)) {
-			LOGGER.error("Missing application handler while handling REST request", exception);
-			return error(HttpStatus.INTERNAL_SERVER_ERROR, MISSING_HANDLER_MESSAGE, request);
-		}
-
-		LOGGER.error("Unexpected illegal argument while handling REST request", exception);
-		return error(HttpStatus.INTERNAL_SERVER_ERROR, INTERNAL_ERROR_MESSAGE, request);
-	}
-
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<RestErrorResponse> handleUnexpected(
 			Exception exception,
@@ -134,14 +119,6 @@ public class RestExceptionHandler {
 		);
 
 		return ResponseEntity.status(status).body(response);
-	}
-
-	private static boolean isMissingHandler(IllegalArgumentException exception) {
-		String message = exception.getMessage();
-
-		return message != null
-				&& (message.startsWith("No command handler registered for ")
-				|| message.startsWith("No query handler registered for "));
 	}
 
 	private static ResponseEntity<RestErrorResponse> error(

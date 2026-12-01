@@ -99,11 +99,13 @@ Location: /sports/{id}
 GET /sports
 ```
 
-Optional query parameters:
+Optional query parameter:
 
 - `active=true` returns only active sports.
 - `active=false` returns only inactive sports.
 - Omitting `active` returns all sports.
+
+The response is a JSON array with no guaranteed order. If no sports match, the response is `[]`.
 
 Examples:
 
@@ -267,22 +269,9 @@ com.pabalvrz.sportsstatsapp
 |   `-- ports
 |       `-- out
 |-- application
-|   |-- command
-|   |   |-- Command.java
-|   |   |-- CommandBus.java
-|   |   |-- CommandHandler.java
-|   |   |-- SimpleCommandBus.java
-|   |   |-- create
-|   |   `-- update
 |   |-- exception
 |   |-- result
-|   `-- query
-|       |-- Query.java
-|       |-- QueryBus.java
-|       |-- QueryHandler.java
-|       |-- SimpleQueryBus.java
-|       |-- find
-|       `-- list
+|   `-- usecase
 `-- infrastructure
     `-- adapters
         |-- input
@@ -315,31 +304,15 @@ The domain layer should not depend on Spring, JPA, REST APIs or infrastructure d
 
 ### application
 
-Contains the internal CQRS application model: commands, queries, handlers, and synchronous buses.
+The application layer contains one use case per operation. The REST controller calls each use case directly. The use cases manage transactions, invoke the domain model and use `SportRepositoryPort` from the domain to access persistence. They report missing sports through `SportNotFoundException`.
 
-Responsibilities:
+Use cases cover creating, updating, activating, deactivating, listing, and looking up sports by id or name. The listing use case passes the optional `active` filter to the repository when supplied.
 
-- Defining command objects for state-changing operations
-- Defining query objects for read-only operations
-- Dispatching commands through `CommandBus`
-- Dispatching queries through `QueryBus`
-- Handling each command/query in a dedicated handler
-- Returning application result DTOs to REST adapters
-- Orchestrating domain logic
-- Defining application-level flows
-- Translating missing resources into application exceptions
+- `Sport` is the domain model.
+- `SportResult` is the application output returned by use cases.
+- `SportResponse` is the REST response returned by controllers.
 
-Commands currently cover creating, updating, activating, and deactivating sports. Queries currently cover listing sports, optionally filtering listed sports by active status, finding a sport by id, and finding a sport by name.
-
-The command bus and query bus are simple in-process dispatchers backed by Spring-managed handlers. `SimpleCommandBus` and `SimpleQueryBus` build handler registries from each handler's command/query type. Both return application result DTOs, so REST controllers do not expose or map domain models directly. This design does not introduce event sourcing, messaging, async processing, separate read databases, or separate read models.
-
-The service intentionally keeps three separate output objects:
-
-- `Sport` as the domain model.
-- `SportResult` as the application output model returned by command/query handlers.
-- `SportResponse` as the REST response model returned by controllers.
-
-Queries receive raw input from the adapter layer. For name lookup, `GetSportByNameQueryHandler` passes the input name to `SportRepositoryPort.findByName(...)`; matching details such as whitespace and case handling stay behind the repository port in the persistence adapter.
+For name lookup, `GetSportByNameUseCase` passes the input name to `SportRepositoryPort.findByName(...)`. The persistence adapter handles whitespace and case matching.
 
 ### infrastructure
 
