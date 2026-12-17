@@ -8,7 +8,7 @@ else
 MVNW := ./mvnw
 endif
 
-.PHONY: help clean compile build test verify run docker-up docker-down docker-logs docker-ps
+.PHONY: help clean compile build test test-architecture verify run docker-up docker-down docker-logs docker-ps
 
 help: ## Show commands for sports-catalog-service.
 	@echo Commands for sports-catalog-service:
@@ -17,6 +17,7 @@ help: ## Show commands for sports-catalog-service.
 	@echo   make compile      Compile the service.
 	@echo   make build        Package the service and run tests.
 	@echo   make test         Run the test suite.
+	@echo   make test-architecture  Run architecture tests.
 	@echo   make verify       Run verification, including coverage checks.
 	@echo   make run          Start the application locally.
 	@echo   make docker-up    Start local containers.
@@ -35,6 +36,9 @@ build: ## Package sports-catalog-service and run tests.
 
 test: ## Run the sports-catalog-service test suite.
 	cd $(SERVICE_DIR) && $(MVNW) test
+
+test-architecture: ## Run sports-catalog-service architecture tests.
+	cd $(SERVICE_DIR) && $(MVNW) -Dtest=ArchitectureTest test
 
 verify: ## Run sports-catalog-service verification and coverage checks.
 	cd $(SERVICE_DIR) && $(MVNW) verify

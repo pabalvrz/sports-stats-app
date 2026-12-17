@@ -98,7 +98,7 @@ make build
 ```
 
 Run `make verify` for the full verification lifecycle, including coverage
-checks. There are currently no dedicated architecture tests.
+checks. Use `make test-architecture` to run the architecture tests separately.
 
 To start the local PostgreSQL container and run the service:
 

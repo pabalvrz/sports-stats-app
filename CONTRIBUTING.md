@@ -52,32 +52,41 @@ Use the appropriate issue type when creating new issues:
 * `[Feature]` for new product functionality
 * `[Bug]` for bugs or unexpected behavior
 * `[Docs]` for documentation changes
-* `[Task]` for technical or project tasks
+* `[Test]` for work focused on tests, coverage or architecture checks
+* `[Refactor]` for internal restructuring without changing observable behavior
+* `[Task]` for maintenance, dependencies, CI, tooling or other project tasks
 
 ## Branch naming
 
 Use clear and consistent branch names.
 
-Recommended prefixes:
+Use `<type>/<issue-number>-<short-description>` with a lowercase, hyphen-separated description.
+Choose the prefix by the main purpose of the issue:
 
-```text
-feature/
-bugfix/
-docs/
-task/
-test/
-refactor/
-chore/
-```
+| Issue type | Branch prefix |
+| --- | --- |
+| Feature | `feature/` |
+| Bug | `bugfix/` |
+| Docs | `docs/` |
+| Test | `test/` |
+| Refactor | `refactor/` |
+| Task | `task/` |
+
+Tests or documentation included with a feature or bug fix use the feature or bug
+prefix. Use `test/` or `docs/` when that is the main purpose of the issue.
+Older `[Task]` issues may describe tests or refactoring; choose the specific prefix
+from their scope. The existing `type: chore` label maps to Task; do not use a
+separate `chore/` branch prefix. Do not use `codex/` for issue branches.
 
 Examples:
 
 ```text
 docs/3-add-contributing-guide
-feature/create-sports-catalog-service
-bugfix/fix-invalid-season-validation
-task/add-docker-compose
-test/add-country-service-tests
+feature/12-create-sports-catalog-service
+bugfix/14-fix-invalid-season-validation
+task/18-add-docker-compose
+test/33-archunit-architecture-tests
+refactor/32-simplify-sports-use-cases
 ```
 
 ## Pull requests
