@@ -84,33 +84,32 @@ Future services may include:
 
 ## Local Development
 
-To build the current service:
+Install GNU Make on Windows or Linux, Java 21, and Docker with Compose. The
+service uses its Maven Wrapper (`mvnw.cmd` on Windows, `./mvnw` on Linux).
+From the repository root, `make` or `make help` lists commands and `make services`
+lists services discovered automatically from `services/*/Makefile`.
+
+`make clean`, `compile`, `build`, `test`, `test-architecture`, `verify`,
+`docker-up`, `docker-down` and `docker-ps` operate on all discovered services.
+For one service, add `SERVICE=sports-catalog-service`, for example:
 
 ```bash
-cd services/sports-catalog-service
-./mvnw clean test
+make verify SERVICE=sports-catalog-service
+make docker-up SERVICE=sports-catalog-service
+make run SERVICE=sports-catalog-service
+make docker-logs SERVICE=sports-catalog-service
 ```
 
-To run the service locally:
+`run` and `docker-logs` require an explicit service because they block.
+`docker-down` stops containers without removing them or their data; start them
+again with `docker-up`. Do not remove the PostgreSQL container if its data is
+needed. Each service also supports `make help` directly in its own directory.
 
-```bash
-cd services/sports-catalog-service
-./mvnw spring-boot:run
-```
+To add a microservice, put it under `services/<service-name>/` with a README and
+a Makefile implementing the standard command contract in the architecture
+skill. Discovery requires no change to the root Makefile.
 
-Health check:
-
-```bash
-curl http://localhost:8080/actuator/health
-```
-
-Expected response:
-
-```json
-{
-  "status": "UP"
-}
-```
+Health check: `http://localhost:8080/actuator/health`.
 
 ## Contribution Flow
 

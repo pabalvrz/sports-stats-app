@@ -29,9 +29,3 @@ replay_pid*
 
 # Maven
 **/target/
-
-# Codex
-.codex/*
-!.codex/skills/
-.codex/skills/*
-!.codex/skills/github-issue-local-workflow/

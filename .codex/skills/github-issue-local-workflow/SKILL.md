@@ -1,6 +1,6 @@
 ---
 name: github-issue-local-workflow
-description: Implement GitHub issues in sports-stats-app using a fresh branch from updated develop, leaving changes local for user review.
+description: Implement GitHub issues in sports-stats-app on an issue-linked branch and create a pull request using the project template.
 ---
 
 # GitHub issue workflow
@@ -9,12 +9,10 @@ Apply when the user provides a GitHub issue for this repository, including a mes
 
 1. Read the issue and inspect the working tree before changing code. Preserve any existing local work; never discard changes or switch branches in a way that mixes unfinished work from another issue. If necessary, use an isolated worktree or ask how to preserve conflicting work.
 2. Before implementation, switch to `develop` and run `git pull --ff-only origin develop`. If the pull fails or branches have diverged, resolve the blocker without resetting or overwriting local work. Do not start from a stale or unrelated branch.
-3. Create a new issue branch from the updated `develop`, named `<type>/<issue-number>-<short-description>` using the type mapping below. If resuming the same issue, continue its existing branch rather than creating another.
-4. Implement the issue and run the relevant checks. Leave all code and documentation changes in the local working tree for the user to review.
-5. Do not commit or push until the user explicitly requests those actions. Do not open a pull request, merge, or close the issue unless explicitly requested. A request to commit and push does not authorize merging.
-6. Report the local branch, changes, and validation results. Wait for the user's review and instructions about commit and push.
-
-These preferences override the automatic commit/push/PR steps in `CONTRIBUTING.md` for agent work.
+3. Create a new issue branch from the updated `develop`, named `<type>/<issue-number>-<short-description>` using the type mapping below. If resuming the same issue, continue its existing branch rather than creating another. Link the development branch to the corresponding GitHub issue using the GitHub issue development association; including the issue number in the branch name alone does not establish that link.
+4. Implement the issue and run the relevant checks. Record any failures or checks that could not be completed.
+5. Commit and push the issue branch, then create a pull request targeting `develop` and associate it with the corresponding GitHub issue. Use the repository pull request template and fill every section accurately, including `Closes #<issue-number>` under Related issue and truthful checklist and validation details. Use a draft pull request if the work or required checks are incomplete.
+6. Report the branch, pull request, issue association, changes and validation results. Do not merge the pull request or close the issue manually unless explicitly requested.
 
 ## Issue types and branch prefixes
 
