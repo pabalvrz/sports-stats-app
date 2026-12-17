@@ -84,45 +84,32 @@ Future services may include:
 
 ## Local Development
 
-From the repository root, GNU Make provides a common entry point for
-`sports-catalog-service`. Run `make` or `make help` to see all available
-commands. Java 21 and Docker Compose are required for the relevant commands;
-the Maven Wrapper downloads Maven when needed. On Windows, use GNU Make and
-the included `mvnw.cmd` wrapper.
+Install GNU Make on Windows or Linux, Java 21, and Docker with Compose. The
+service uses its Maven Wrapper (`mvnw.cmd` on Windows, `./mvnw` on Linux).
+From the repository root, `make` or `make help` lists commands and `make services`
+lists services discovered automatically from `services/*/Makefile`.
 
-To run the tests and package the current service:
-
-```bash
-make test
-make build
-```
-
-Run `make verify` for the full verification lifecycle, including coverage
-checks. Use `make test-architecture` to run the architecture tests separately.
-
-To start the local PostgreSQL container and run the service:
+`make clean`, `compile`, `build`, `test`, `test-architecture`, `verify`,
+`docker-up`, `docker-down` and `docker-ps` operate on all discovered services.
+For one service, add `SERVICE=sports-catalog-service`, for example:
 
 ```bash
-make docker-up
-make run
+make verify SERVICE=sports-catalog-service
+make docker-up SERVICE=sports-catalog-service
+make run SERVICE=sports-catalog-service
+make docker-logs SERVICE=sports-catalog-service
 ```
 
-Use `make docker-ps` and `make docker-logs` to inspect the containers, and
-`make docker-down` to stop and remove them and their Compose networks.
+`run` and `docker-logs` require an explicit service because they block.
+`docker-down` stops containers without removing them or their data; start them
+again with `docker-up`. Do not remove the PostgreSQL container if its data is
+needed. Each service also supports `make help` directly in its own directory.
 
-Health check:
+To add a microservice, put it under `services/<service-name>/` with a README and
+a Makefile implementing the standard command contract in the architecture
+skill. Discovery requires no change to the root Makefile.
 
-```bash
-curl http://localhost:8080/actuator/health
-```
-
-Expected response:
-
-```json
-{
-  "status": "UP"
-}
-```
+Health check: `http://localhost:8080/actuator/health`.
 
 ## Contribution Flow
 

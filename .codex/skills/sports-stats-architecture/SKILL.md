@@ -796,3 +796,25 @@ Before accepting a feature, verify:
 * Flyway migration exists for database changes.
 * Constraints are consistent between DB and JPA.
 * Tests pass with `./mvnw clean test`.
+* New microservices have a documented Makefile implementing and validating the standard command contract.
+
+## Microservice development command contract
+
+Every new microservice lives in `services/<service-name>/` and includes a
+Makefile and a README documenting local commands. The root Makefile discovers
+service Makefiles automatically; do not register service names in it.
+
+Each service Makefile must provide `help`, `clean`, `compile`, `build`, `test`,
+`test-architecture`, `verify`, `run`, `docker-up`, `docker-down`, `docker-logs`
+and `docker-ps`. Help must describe the public commands. Encapsulate the service's
+technology-specific build, test and runtime commands, use its existing wrapper
+when available, and support applicable local development environments. Preserve
+non-zero exit codes and avoid destructive default operations. If an optional
+capability is not applicable, explicitly report that fact; never silently skip
+a failed or incomplete implementation.
+
+### Microservice creation checklist
+
+* Create the service Makefile and document its commands in the README.
+* Validate its standard targets, failure propagation and automatic discovery.
+* Review help, environment support and non-destructive defaults.

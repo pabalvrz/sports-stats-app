@@ -18,6 +18,15 @@ This service is part of the `sports-stats-app` monorepo. The repository root is 
 - JaCoCo
 - GitHub Actions
 
+## Development commands
+
+Run `make help` in this directory to discover service commands, or use the root
+Makefile with `SERVICE=sports-catalog-service`. GNU Make, Java 21 and Docker
+Compose are required for the applicable commands on Windows and Linux. The
+service Makefile selects the platform's Maven Wrapper. `make verify` runs
+`clean verify`, including the coverage check. `make docker-up` starts PostgreSQL;
+`make docker-down` stops its container without removing it or its data.
+
 ## Run Locally
 
 From this directory:
