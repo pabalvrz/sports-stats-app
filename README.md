@@ -84,19 +84,31 @@ Future services may include:
 
 ## Local Development
 
-To build the current service:
+From the repository root, GNU Make provides a common entry point for
+`sports-catalog-service`. Run `make` or `make help` to see all available
+commands. Java 21 and Docker Compose are required for the relevant commands;
+the Maven Wrapper downloads Maven when needed. On Windows, use GNU Make and
+the included `mvnw.cmd` wrapper.
+
+To run the tests and package the current service:
 
 ```bash
-cd services/sports-catalog-service
-./mvnw clean test
+make test
+make build
 ```
 
-To run the service locally:
+Run `make verify` for the full verification lifecycle, including coverage
+checks. There are currently no dedicated architecture tests.
+
+To start the local PostgreSQL container and run the service:
 
 ```bash
-cd services/sports-catalog-service
-./mvnw spring-boot:run
+make docker-up
+make run
 ```
+
+Use `make docker-ps` and `make docker-logs` to inspect the containers, and
+`make docker-down` to stop and remove them and their Compose networks.
 
 Health check:
 
