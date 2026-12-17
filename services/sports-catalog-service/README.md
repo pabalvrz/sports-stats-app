@@ -44,6 +44,27 @@ From this directory:
 ./mvnw clean test
 ```
 
+Architecture tests use ArchUnit with JUnit 5 to analyze production classes only.
+They enforce domain independence from Spring, JPA, Hibernate and outer layers,
+application independence from infrastructure, separation of input and output
+adapters in both directions, and absence of cycles between architectural layers.
+
+Run the architecture suite independently:
+
+```bash
+./mvnw -Dtest=ArchitectureTest test
+```
+
+Run all tests and the existing JaCoCo coverage checks:
+
+```bash
+./mvnw clean verify
+```
+
+On Windows, use `./mvnw.cmd` instead of `./mvnw`. Architecture violations fail
+the Maven build. The existing GitHub Actions workflow runs `clean verify`, so it
+also runs this suite without an additional CI step.
+
 ## Sports API
 
 A `Sport` has an identifier, name, and active flag.

@@ -6,4 +6,4 @@ services:
       - 'POSTGRES_PASSWORD=sports_catalog_pass'
       - 'POSTGRES_USER=sports_catalog_user'
     ports:
-      - '5432'
+      - '127.0.0.1:5434:5432'
