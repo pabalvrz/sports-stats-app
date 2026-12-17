@@ -13,7 +13,7 @@ Closes #
 - [ ] Documentation
 - [ ] Refactor
 - [ ] Test
-- [ ] Chore
+- [ ] Task (maintenance, CI, dependencies or tooling)
 
 ## Changes made
 

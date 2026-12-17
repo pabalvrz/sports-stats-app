@@ -13,6 +13,10 @@ This service is part of the `sports-stats-app` monorepo. The repository root is 
 - Flyway
 - Docker Compose
 - Spring Boot Actuator
+- JUnit 5
+- ArchUnit
+- JaCoCo
+- GitHub Actions
 
 ## Run Locally
 
@@ -20,6 +24,12 @@ From this directory:
 
 ```bash
 ./mvnw spring-boot:run
+```
+
+On Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
 Health check:
@@ -38,11 +48,175 @@ Expected response:
 
 ## Run Tests
 
-From this directory:
+The service includes automated tests to validate domain behavior, application use cases, infrastructure adapters and architectural boundaries.
+
+Run all tests:
 
 ```bash
 ./mvnw clean test
 ```
+
+On Windows:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+## Architecture Tests
+
+Architecture tests use ArchUnit with JUnit 5 to automatically enforce the existing hexagonal architecture.
+
+The architecture test suite analyzes production classes only, excluding test classes to avoid false positives caused by test-specific dependencies.
+
+The architecture tests are located at:
+
+```text
+src/test/java/com/pabalvrz/sportsstatsapp/architecture/ArchitectureTest.java
+```
+
+### Enforced Architectural Rules
+
+The following architectural rules are automatically verified.
+
+| Rule | Description |
+|------|-------------|
+| `domainIsIndependentOfFrameworks` | Domain must not depend on Spring, JPA or Hibernate. |
+| `domainIsIndependentOfOuterLayers` | Domain must not depend on application or infrastructure. |
+| `applicationIsIndependentOfInfrastructure` | Application must not depend on infrastructure implementations. |
+| `applicationIsIndependentOfTechnicalDetails` | Application must not depend on JPA, Hibernate, Spring Data, Spring Web or Spring HTTP. |
+| `inputAdaptersAreIndependentOfOutputAdapters` | Input adapters must not depend directly on output adapters. |
+| `outputAdaptersAreIndependentOfInputAdapters` | Output adapters must not depend directly on input adapters. |
+| `controllersDoNotAccessOutputPorts` | REST controllers must not access domain output ports directly. |
+| `jpaEntitiesResideInPersistence` | JPA entities must reside inside the infrastructure persistence entity package. |
+| `restControllersResideInInputAdapters` | REST controllers must reside inside the infrastructure REST controller package. |
+| `architecturalLayersAreFreeOfCycles` | Top-level architectural packages must not contain circular dependencies. |
+
+### Domain Independence
+
+The domain layer must remain independent of application, infrastructure and technical frameworks.
+
+Business rules and invariants must remain inside domain models and must not depend on persistence or HTTP concerns.
+
+### Application Independence
+
+Application use cases orchestrate domain behavior and access external capabilities through domain output ports.
+
+Application classes must remain independent of infrastructure implementations, persistence technologies and HTTP-specific classes.
+
+Spring annotations such as `@Service` and `@Transactional` are allowed in the application layer.
+
+### Adapter Isolation
+
+Input and output adapters must remain independent of each other.
+
+REST controllers must invoke application use cases instead of accessing domain output ports or persistence adapters directly.
+
+JPA entities and REST controllers must remain inside their corresponding infrastructure packages.
+
+### Circular Dependencies
+
+Circular dependencies between top-level architectural packages are forbidden.
+
+Dependencies within the same architectural layer are allowed.
+
+### Run Architecture Tests
+
+Architecture tests can be executed independently.
+
+Linux:
+
+```bash
+./mvnw -Dtest=ArchitectureTest test
+```
+
+Windows:
+
+```powershell
+.\mvnw.cmd "-Dtest=ArchitectureTest" test
+```
+
+Architecture violations cause the test execution and Maven build to fail.
+
+Architecture tests are also executed automatically during the standard Maven test lifecycle.
+
+### Architecture Test Maintenance
+
+When introducing new functionality:
+
+- Existing architectural rules must continue passing.
+- New domain models must remain independent of frameworks.
+- New application use cases must respect existing dependency boundaries.
+- New adapters must follow the existing package structure.
+- Architectural rules must not be disabled to bypass implementation problems.
+- New architecture rules should only be introduced when they protect meaningful architectural boundaries.
+
+Architecture tests complement unit and integration tests. They do not replace functional testing or code reviews.
+
+## Code Coverage
+
+JaCoCo is used to measure code coverage and enforce the existing minimum coverage threshold.
+
+Current minimum line coverage:
+
+```text
+90%
+```
+
+Run the complete Maven verification lifecycle:
+
+```bash
+./mvnw clean verify
+```
+
+On Windows:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+This command:
+
+- Compiles the application.
+- Executes the existing test suite.
+- Executes architecture tests.
+- Packages the application.
+- Generates the JaCoCo coverage report.
+- Verifies the configured coverage threshold.
+
+The build fails if any test fails or the configured coverage threshold is not met.
+
+The JaCoCo report is available at:
+
+```text
+target/site/jacoco/index.html
+```
+
+## Continuous Integration
+
+GitHub Actions automatically validates the service when applicable changes are introduced through pull requests targeting `develop` or pushes to `develop`.
+
+The existing CI workflow is located at:
+
+```text
+.github/workflows/sports-catalog-service-ci.yml
+```
+
+The workflow executes:
+
+```bash
+./mvnw clean verify
+```
+
+The verification includes:
+
+- Compilation.
+- Existing automated tests.
+- Architecture tests.
+- JaCoCo coverage verification.
+
+Architecture violations or insufficient code coverage cause the CI workflow to fail.
+
+No additional CI step is required to execute architecture tests.
 
 ## Sports API
 
@@ -259,6 +433,16 @@ Missing sport:
 
 The service follows a hexagonal architecture approach, separating domain, application and infrastructure concerns.
 
+The architecture is based on the following principles:
+
+- Domain-driven business modeling.
+- Inward dependency direction.
+- Explicit application use cases.
+- Persistence access through domain output ports.
+- Separation between input and output adapters.
+- Framework-independent domain models.
+- Functional vertical slices.
+
 Current base package structure:
 
 ```text
@@ -277,6 +461,7 @@ com.pabalvrz.sportsstatsapp
         |-- input
         |   `-- rest
         |       |-- controller
+        |       |-- exception
         |       |-- request
         |       `-- response
         `-- output
@@ -298,7 +483,7 @@ Responsibilities:
 - Output ports
 - Domain exceptions
 
-The domain layer should not depend on Spring, JPA, REST APIs or infrastructure details.
+The domain layer must not depend on Spring, JPA, Hibernate, application, infrastructure, REST APIs or persistence details.
 
 `Sport` is the domain model. It protects its own invariants, including required identifiers and valid sport names. Name validation and trimming are internal domain behavior; the domain model should not expose public normalization utility methods just so application or infrastructure code can call them.
 
@@ -314,6 +499,10 @@ Use cases cover creating, updating, activating, deactivating, listing, and looki
 
 For name lookup, `GetSportByNameUseCase` passes the input name to `SportRepositoryPort.findByName(...)`. The persistence adapter handles whitespace and case matching.
 
+The application layer may depend on domain but must not depend on infrastructure implementations or persistence and HTTP-specific technologies.
+
+Spring service and transaction annotations are allowed.
+
 ### infrastructure
 
 Contains technical adapters and framework-specific implementations.
@@ -321,9 +510,18 @@ Contains technical adapters and framework-specific implementations.
 Responsibilities:
 
 - REST controllers
+- REST exception handlers
 - Request and response DTOs
 - Persistence entities
 - Spring Data repositories
 - Persistence mappers
 - JPA adapters
 - Framework configuration when needed
+
+Infrastructure may depend on application and domain.
+
+Input adapters must not depend directly on output adapters, and output adapters must not depend directly on input adapters.
+
+REST controllers must invoke application use cases rather than accessing domain output ports directly.
+
+Persistence entities and REST controllers must remain inside their corresponding infrastructure packages.
