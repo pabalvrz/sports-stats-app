@@ -551,3 +551,11 @@ See [the API scenario guide](src/test/resources/api/README.md) for the success a
 feature for unique test data and assert the HTTP contract; do not rely on the
 order of scenarios or on a fixed database state. The container is discarded
 after each test run.
+
+### Aggregate roots and domain events
+
+The shared aggregate base lives in `domain.aggregate`, the event contract in `domain.event`, and Sport event records in `domain.event.sport`. `SportUpdatedEvent` carries both the previous name and the new normalized name.
+
+`Sport` is an aggregate root. Its business fields remain immutable; effective transitions return a new instance and move pending events to it in order. Only persist and drain the latest instance. Reusing an earlier instance can create divergent histories, even though its events have been transferred, so it must be discarded. No-op transitions return the same instance and invalid operations leave its pending events intact. Reconstitution emits no events.
+
+`pullDomainEvents()` returns an immutable list and clears the current instance. Events are immutable records containing their own identifiers, timestamps and business state at the time of the change. They are currently neither published nor durably stored; the persistence adapter reconstitutes a separate instance, so drain the transitioned aggregate itself before discarding it when event handling is introduced. Domain events and aggregate roots remain independent of infrastructure and serialization.

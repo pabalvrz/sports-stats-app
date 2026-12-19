@@ -79,6 +79,9 @@ infrastructure
 Expected structure:
 
 domain
+|-- aggregate
+|-- event
+|   -- sport
 |-- exception
 |-- model
 `-- ports
@@ -831,3 +834,11 @@ unit and architecture tests separate, preserve JaCoCo's coverage gate, and
 publish Karate reports in CI even on failure. Document Docker requirements,
 commands, reports and how to add scenarios. This does not apply to services
 without a REST API.
+
+## Aggregate roots and domain events
+
+Place AggregateRoot in domain.aggregate, DomainEvent in domain.event and aggregate-specific event records in a subpackage such as domain.event.sport. Keep aggregate models such as Sport in domain.model. SportUpdatedEvent contains the previous name and the new normalized name alongside the event metadata and active state.
+
+When domain events are required, use a Java-only aggregate root and immutable typed event records implementing DomainEvent. Emit events only after invariant validation and only for effective business transitions; reconstitution emits none. Include event ID, aggregate ID, occurrence time and the business state at the time of the change. Keep domain events independent of frameworks, transport and serialization.
+
+For immutable aggregate transitions, move pending events in order to the successor without regenerating them. Only persist and drain the latest instance; discard earlier instances because reusing them creates divergent histories. A controlled pullDomainEvents operation returns an immutable copy and clears the current instance. Document and test lifecycle, no-ops, validation, defensive extraction and prior-instance reuse. The persistence adapter can reconstitute a distinct object, so retain the transitioned instance when future event handling is added. Do not add publication, outbox or shared libraries merely for this convention.
