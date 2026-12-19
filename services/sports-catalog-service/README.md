@@ -534,3 +534,20 @@ Input adapters must not depend directly on output adapters, and output adapters 
 REST controllers must invoke application use cases rather than accessing domain output ports directly.
 
 Persistence entities and REST controllers must remain inside their corresponding infrastructure packages.
+### API tests
+
+Karate exercises the REST contract over HTTP against a Spring Boot server on a
+random port. Testcontainers starts an isolated PostgreSQL container and Flyway
+runs the production migrations. Java 21, Maven Wrapper and a working Docker
+engine are required; no local database or manually started server is needed.
+
+Run `make test-api` in this directory (or `make test-api SERVICE=sports-catalog-service`
+from the repository root). Run `make verify` for unit, architecture and API
+checks and the JaCoCo coverage gate. Karate reports are in
+`target/karate-reports/karate-summary.html`; CI uploads this directory even on
+failure. JaCoCo's report is in `target/site/jacoco/index.html`.
+
+See [the API scenario guide](src/test/resources/api/README.md) for the success and error cases covered by each feature. Add behavior scenarios under `src/test/resources/api/`. Use the shared create
+feature for unique test data and assert the HTTP contract; do not rely on the
+order of scenarios or on a fixed database state. The container is discarded
+after each test run.

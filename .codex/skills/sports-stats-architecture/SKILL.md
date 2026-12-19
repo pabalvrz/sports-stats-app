@@ -818,3 +818,16 @@ a failed or incomplete implementation.
 * Create the service Makefile and document its commands in the README.
 * Validate its standard targets, failure propagation and automatic discovery.
 * Review help, environment support and non-destructive defaults.
+
+## REST API contract tests
+
+For services exposing a REST API, add behavior-oriented Karate tests that send
+real HTTP requests to a random-port application backed by an isolated
+Testcontainers database with production Flyway migrations. Give each scenario
+independent data and avoid ordering assumptions. Run API tests with Maven
+Failsafe during verify and expose `test-api` in the service Makefile and root
+delegation; the isolated target must perform required setup and cleanup. Keep
+unit and architecture tests separate, preserve JaCoCo's coverage gate, and
+publish Karate reports in CI even on failure. Document Docker requirements,
+commands, reports and how to add scenarios. This does not apply to services
+without a REST API.

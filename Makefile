@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 SERVICES := $(patsubst services/%/Makefile,%,$(wildcard services/*/Makefile))
-GLOBAL_TARGETS := clean compile build test test-architecture verify docker-up docker-down docker-ps
+GLOBAL_TARGETS := clean compile build test test-architecture test-api verify docker-up docker-down docker-ps
 BLOCKING_TARGETS := run docker-logs
 .PHONY: help services $(GLOBAL_TARGETS) $(BLOCKING_TARGETS)
 
@@ -12,6 +12,7 @@ help: ## Show global commands.
 	@echo   build              Build services.
 	@echo   test               Run tests.
 	@echo   test-architecture  Run architecture tests.
+	@echo   test-api           Run API tests.
 	@echo   verify             Run complete verification.
 	@echo   docker-up          Start local containers.
 	@echo   docker-down        Stop local containers.

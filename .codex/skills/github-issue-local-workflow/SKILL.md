@@ -1,6 +1,6 @@
 ---
 name: github-issue-local-workflow
-description: Implement GitHub issues in sports-stats-app on an issue-linked branch and create a pull request using the project template.
+description: Prepare an issue-linked draft pull request, implement locally, and leave changes for user review before committing.
 ---
 
 # GitHub issue workflow
@@ -8,11 +8,11 @@ description: Implement GitHub issues in sports-stats-app on an issue-linked bran
 Apply when the user provides a GitHub issue for this repository, including a message containing only an issue URL.
 
 1. Read the issue and inspect the working tree before changing code. Preserve any existing local work; never discard changes or switch branches in a way that mixes unfinished work from another issue. If necessary, use an isolated worktree or ask how to preserve conflicting work.
-2. Before implementation, switch to `develop` and run `git pull --ff-only origin develop`. If the pull fails or branches have diverged, resolve the blocker without resetting or overwriting local work. Do not start from a stale or unrelated branch.
-3. Create a new issue branch from the updated `develop`, named `<type>/<issue-number>-<short-description>` using the type mapping below. If resuming the same issue, continue its existing branch rather than creating another. Link the development branch to the corresponding GitHub issue using the GitHub issue development association; including the issue number in the branch name alone does not establish that link.
-4. Implement the issue and run the relevant checks. Record any failures or checks that could not be completed.
-5. Commit and push the issue branch, then create a pull request targeting `develop` and associate it with the corresponding GitHub issue. Use the repository pull request template and fill every section accurately, including `Closes #<issue-number>` under Related issue and truthful checklist and validation details. Use a draft pull request if the work or required checks are incomplete.
-6. Report the branch, pull request, issue association, changes and validation results. Do not merge the pull request or close the issue manually unless explicitly requested.
+2. For every implementation, before creating the issue branch, switch to `develop` and run `git pull --ff-only origin develop`, even if the local branch appears current. A previously fetched `origin/develop` is not a substitute for this pull. If the pull fails or branches have diverged, resolve the blocker without resetting or overwriting local work. Do not start from a stale or unrelated branch.
+3. Create a new issue branch from the updated `develop`, named `<type>/<issue-number>-<short-description>` using the type mapping below. If resuming the same issue, continue its existing branch and pull request rather than creating another. Link the development branch to the corresponding GitHub issue using the GitHub issue development association; including the issue number in the branch name alone does not establish that link.
+4. Before implementation, push the issue branch and create a draft pull request targeting `develop`, linked to the issue. GitHub requires a difference from the base branch to open a pull request: if necessary, create and push a single empty setup commit solely for this purpose. Do not commit implementation changes at this stage. Use the repository pull request template, include `Closes #<issue-number>` under Related issue, and make the draft status and pending work clear. If remote setup is blocked, report the reason and continue the independent local implementation; do not claim the branch or pull request was created remotely.
+5. Implement the issue locally and run the relevant checks. Leave all implementation changes uncommitted and unstaged for the user to review in the working-tree diff, including new files. Report the branch, draft pull request, issue association, changes, validation results and any blockers. A draft pull request shows only pushed commits, so explain that the implementation is available locally until committed and pushed.
+6. Wait for the user to explicitly instruct you to commit. Once instructed, commit the reviewed changes and push them to the issue branch; update the pull request description and validation checklist accurately. Do not commit or push implementation changes merely because implementation or validation is complete. Do not mark the pull request ready, merge it or close the issue unless explicitly requested.
 
 ## Issue types and branch prefixes
 
