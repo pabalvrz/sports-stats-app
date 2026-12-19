@@ -126,3 +126,9 @@ The `main` branch is reserved for stable releases.
 ## License
 
 This project is licensed under the MIT License.
+
+REST API contract tests use Karate and an isolated PostgreSQL Testcontainer.
+With Docker running, use `make test-api SERVICE=sports-catalog-service` for
+these tests or `make verify` for the complete verification and coverage gate.
+See the [service README](services/sports-catalog-service/README.md) for reports
+and guidance on adding scenarios.
