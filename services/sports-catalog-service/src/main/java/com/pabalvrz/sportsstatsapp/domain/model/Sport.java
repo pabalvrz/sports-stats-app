@@ -1,5 +1,10 @@
 package com.pabalvrz.sportsstatsapp.domain.model;
 
+import com.pabalvrz.sportsstatsapp.domain.aggregate.AggregateRoot;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportActivatedEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportCreatedEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportDeactivatedEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportUpdatedEvent;
 import com.pabalvrz.sportsstatsapp.domain.exception.SportIdentifierRequiredException;
 import com.pabalvrz.sportsstatsapp.domain.exception.SportNameRequiredException;
 import java.time.Instant;
@@ -38,7 +43,7 @@ public final class Sport extends AggregateRoot {
         }
         Sport next = new Sport(id, normalized, active);
         transferEventsTo(next);
-        next.registerEvent(new SportUpdatedEvent(UUID.randomUUID(), id, Instant.now(), next.name, next.active));
+        next.registerEvent(new SportUpdatedEvent(UUID.randomUUID(), id, Instant.now(), this.name, next.name, next.active));
         return next;
     }
 

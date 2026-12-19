@@ -1,7 +1,8 @@
-package com.pabalvrz.sportsstatsapp.domain.model;
+package com.pabalvrz.sportsstatsapp.domain.aggregate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportCreatedEvent;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

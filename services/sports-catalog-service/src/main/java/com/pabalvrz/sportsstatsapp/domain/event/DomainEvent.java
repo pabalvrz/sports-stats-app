@@ -1,4 +1,5 @@
-package com.pabalvrz.sportsstatsapp.domain.model;
+package com.pabalvrz.sportsstatsapp.domain.event;
+
 
 import java.time.Instant;
 import java.util.UUID;

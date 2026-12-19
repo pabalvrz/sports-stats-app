@@ -1,4 +1,6 @@
-package com.pabalvrz.sportsstatsapp.domain.model;
+package com.pabalvrz.sportsstatsapp.domain.aggregate;
+
+import com.pabalvrz.sportsstatsapp.domain.event.DomainEvent;
 
 import java.util.ArrayList;
 import java.util.List;

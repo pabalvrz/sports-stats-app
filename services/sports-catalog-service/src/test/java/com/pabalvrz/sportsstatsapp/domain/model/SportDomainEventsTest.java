@@ -3,6 +3,11 @@ package com.pabalvrz.sportsstatsapp.domain.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pabalvrz.sportsstatsapp.domain.event.DomainEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportActivatedEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportCreatedEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportDeactivatedEvent;
+import com.pabalvrz.sportsstatsapp.domain.event.sport.SportUpdatedEvent;
 import com.pabalvrz.sportsstatsapp.domain.exception.SportNameRequiredException;
 import java.time.Instant;
 import java.util.List;
@@ -33,6 +38,7 @@ class SportDomainEventsTest {
             assertThat(e.active()).isTrue();
         });
         assertThat((SportUpdatedEvent) events.get(1)).satisfies(e -> {
+            assertThat(e.previousName()).isEqualTo("Football");
             assertThat(e.name()).isEqualTo("Tennis");
             assertThat(e.active()).isTrue();
         });
@@ -67,7 +73,7 @@ class SportDomainEventsTest {
     }
 
     @Test
-    void transferringPreservesExistingEventIdentityAndTimestamp() {
+    void reusingPreviousInstancesCreatesIndependentEventHistories() {
         Sport sport = Sport.create("Tennis");
         Sport renamed = sport.rename("Rugby");
         List<DomainEvent> before = renamed.pullDomainEvents();

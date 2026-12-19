@@ -62,7 +62,8 @@ class ArchitectureTest {
 							"javax.persistence..",
 							"org.hibernate..",
 							"org.apache.kafka..",
-							"com.fasterxml.jackson.."
+							"com.fasterxml.jackson..",
+							"tools.jackson.."
 					);
 
 	/**
