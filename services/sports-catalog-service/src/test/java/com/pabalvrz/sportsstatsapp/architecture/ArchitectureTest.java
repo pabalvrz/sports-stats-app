@@ -60,7 +60,9 @@ class ArchitectureTest {
 							"org.springframework..",
 							"jakarta.persistence..",
 							"javax.persistence..",
-							"org.hibernate.."
+							"org.hibernate..",
+							"org.apache.kafka..",
+							"com.fasterxml.jackson.."
 					);
 
 	/**
